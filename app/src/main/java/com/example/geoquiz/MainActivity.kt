@@ -115,6 +115,21 @@ fun GeoQuizApp() {
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            if (isAnswered && currentQuestion < questions.lastIndex) {
+
+                Button(
+                    onClick = {
+                        currentQuestion++
+                        isAnswered = false
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Next")
+                }
+            }
         }
     }
 }
