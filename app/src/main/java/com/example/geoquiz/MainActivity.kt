@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 data class Question(
     val text: String,
@@ -44,8 +45,13 @@ fun GeoQuizApp() {
     var currentQuestion by remember { mutableIntStateOf(0) }
     var correctAnswers by remember { mutableIntStateOf(0) }
     var isAnswered by remember { mutableStateOf(false) }
+    var quizFinished by remember { mutableStateOf(false) }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     val question = questions[currentQuestion]
+    val isLastQuestion = currentQuestion == questions.lastIndex
 
     fun checkAnswer(userAnswer: Boolean) {
         if (!isAnswered) {
@@ -54,80 +60,115 @@ fun GeoQuizApp() {
             if (userAnswer == question.answer) {
                 correctAnswers++
             }
+
+            if (isLastQuestion) {
+                quizFinished = true
+
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Тест завершён! Правильных ответов: $correctAnswers из ${questions.size}"
+                    )
+                }
+            }
         }
     }
 
     MaterialTheme {
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
+        Scaffold(
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState)
+            }
+        ) { paddingValues ->
 
-            Text(
-                text = "GeoQuiz",
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "GeoQuiz",
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold
+                )
 
-            Text(
-                text = "Вопрос ${currentQuestion + 1} из ${questions.size}",
-                fontSize = 18.sp
-            )
+                Spacer(modifier = Modifier.height(16.dp))
 
-            Spacer(modifier = Modifier.height(32.dp))
+                Text(
+                    text = "Вопрос ${currentQuestion + 1} из ${questions.size}",
+                    fontSize = 18.sp
+                )
 
-            Text(
-                text = question.text,
-                fontSize = 22.sp
-            )
+                Spacer(modifier = Modifier.height(32.dp))
 
-            Spacer(modifier = Modifier.height(32.dp))
+                Text(
+                    text = question.text,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Medium
+                )
 
-            if (!isAnswered) {
+                Spacer(modifier = Modifier.height(32.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
+                if (!isAnswered) {
 
-                    Button(
-                        onClick = {
-                            checkAnswer(true)
-                        },
-                        modifier = Modifier.weight(1f)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Text("True")
-                    }
 
-                    Button(
-                        onClick = {
-                            checkAnswer(false)
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("False")
+                        Button(
+                            onClick = {
+                                checkAnswer(true)
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("True")
+                        }
+
+                        Button(
+                            onClick = {
+                                checkAnswer(false)
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("False")
+                        }
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-            if (isAnswered && currentQuestion < questions.lastIndex) {
+                if (isAnswered && !isLastQuestion) {
 
-                Button(
-                    onClick = {
-                        currentQuestion++
-                        isAnswered = false
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Next")
+                    Button(
+                        onClick = {
+                            currentQuestion++
+                            isAnswered = false
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Next")
+                    }
+                }
+
+                if (quizFinished) {
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = "Тест завершён!",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Text(
+                        text = "Ваш результат: $correctAnswers из ${questions.size}",
+                        fontSize = 18.sp
+                    )
                 }
             }
         }
