@@ -6,35 +6,48 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+data class Question(
+    val text: String,
+    val answer: Boolean
+)
+
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
-            MaterialTheme {
-                GeoQuizScreen()
-            }
+            GeoQuizApp()
         }
     }
 }
 
 @Composable
-fun GeoQuizScreen() {
-    Scaffold(
-        modifier = Modifier.fillMaxSize()
-    ) { paddingValues ->
+fun GeoQuizApp() {
+
+    val questions = listOf(
+        Question("Canberra is the capital of Australia.", true),
+        Question("The Pacific Ocean is larger than the Atlantic Ocean.", true),
+        Question("The Suez Canal connects the Red Sea and the Indian Ocean.", false),
+        Question("The source of the Nile River is in Egypt.", false),
+        Question("The Amazon River is the longest river in the Americas.", true),
+        Question("Lake Baikal is the world's oldest and deepest freshwater lake.", true)
+    )
+
+    var currentQuestion by remember { mutableIntStateOf(0) }
+
+    MaterialTheme {
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -42,23 +55,45 @@ fun GeoQuizScreen() {
 
             Text(
                 text = "GeoQuiz",
-                fontSize = 30.sp,
+                fontSize = 32.sp,
                 fontWeight = FontWeight.Bold
             )
 
-            Spacer(modifier = Modifier.height(30.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Question 1 of 6",
+                text = "Вопрос ${currentQuestion + 1} из ${questions.size}",
                 fontSize = 18.sp
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = "Canberra is the capital of Australia.",
+                text = questions[currentQuestion].text,
                 fontSize = 22.sp
             )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+
+                Button(
+                    onClick = {},
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("True")
+                }
+
+                Button(
+                    onClick = {},
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("False")
+                }
+            }
         }
     }
 }
