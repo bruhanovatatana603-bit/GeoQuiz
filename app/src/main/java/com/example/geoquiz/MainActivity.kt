@@ -42,6 +42,20 @@ fun GeoQuizApp() {
     )
 
     var currentQuestion by remember { mutableIntStateOf(0) }
+    var correctAnswers by remember { mutableIntStateOf(0) }
+    var isAnswered by remember { mutableStateOf(false) }
+
+    val question = questions[currentQuestion]
+
+    fun checkAnswer(userAnswer: Boolean) {
+        if (!isAnswered) {
+            isAnswered = true
+
+            if (userAnswer == question.answer) {
+                correctAnswers++
+            }
+        }
+    }
 
     MaterialTheme {
 
@@ -69,29 +83,36 @@ fun GeoQuizApp() {
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = questions[currentQuestion].text,
+                text = question.text,
                 fontSize = 22.sp
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+            if (!isAnswered) {
 
-                Button(
-                    onClick = {},
-                    modifier = Modifier.weight(1f)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Text("True")
-                }
 
-                Button(
-                    onClick = {},
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("False")
+                    Button(
+                        onClick = {
+                            checkAnswer(true)
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("True")
+                    }
+
+                    Button(
+                        onClick = {
+                            checkAnswer(false)
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("False")
+                    }
                 }
             }
         }
